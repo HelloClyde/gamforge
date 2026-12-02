@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import struct
+import unicodedata
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -13,6 +14,13 @@ from a9288.paths import DATA
 from a9288.targets import target_profile
 
 MAX_NAME_BYTES = 15  # KF2's 16-byte field must retain its terminating NUL.
+MAX_NAME_HAN_CHARACTERS = 4
+
+
+def _is_han_character(char: str) -> bool:
+    return unicodedata.name(char, "").startswith(
+        ("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")
+    )
 
 
 def encode_app_name(name: str) -> bytes:
@@ -24,23 +32,28 @@ def encode_app_name(name: str) -> bytes:
     except UnicodeEncodeError as exc:
         raise ValueError("9288 名称仅支持 GBK 字符，请去掉表情或不支持的字符。") from exc
     if len(encoded) > MAX_NAME_BYTES:
-        raise ValueError(
-            f"名称为 {len(encoded)} 个 GBK 字节，最多 {MAX_NAME_BYTES} 字节（约 7 个汉字）。"
-        )
+        raise ValueError(f"名称为 {len(encoded)} 个 GBK 字节，最多 {MAX_NAME_BYTES} 字节。")
+    if sum(map(_is_han_character, name)) > MAX_NAME_HAN_CHARACTERS:
+        raise ValueError(f"程序名称最多包含 {MAX_NAME_HAN_CHARACTERS} 个汉字。")
     return encoded
 
 
 def default_app_name(stem: str) -> str:
     result = ""
+    byte_count = han_count = 0
     for char in stem.strip():
+        if ord(char) < 32:
+            continue
         try:
-            if len((result + char).encode("gbk")) > MAX_NAME_BYTES:
-                break
-            if ord(char) >= 32:
-                result += char
+            size = len(char.encode("gbk"))
         except UnicodeEncodeError:
             continue
-    return result or "GAM"
+        han_count += _is_han_character(char)
+        if byte_count + size > MAX_NAME_BYTES or han_count > MAX_NAME_HAN_CHARACTERS:
+            break
+        byte_count += size
+        result += char
+    return result.rstrip() or "GAM"
 
 
 def inspect_game(path: Path) -> dict:

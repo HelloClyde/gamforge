@@ -24,7 +24,7 @@ from a9288.keymap import (
     parse_keymap,
 )
 from a9288.paths import DEPENDENCIES, WORK, child_environment, task_command
-from a9288.resources import pack_resources
+from a9288.resources import pack_resources, resource_install_directory
 from a9288.save_paths import game_save_directory, game_save_name
 from a9288.targets import TARGETS, TOUCH_TARGETS
 
@@ -204,7 +204,7 @@ def convert(args) -> None:
             resource_file=resource_name,
             resource_bytes=len(expected),
             resource_sha256=hashlib.sha256(expected).hexdigest(),
-            resource_install_directory="A:\\系统\\数据\\",
+            resource_install_directory=resource_install_directory(name),
             resource_cache_bytes=128 * 1024,
             resource_dirty_limit_bytes=256 * 1024,
         )
@@ -236,6 +236,11 @@ def convert(args) -> None:
             flush=True,
         )
     print(f"{profile.executable_format}: {output} ({size} bytes)\nSHA256: {digest}", flush=True)
+    if external:
+        print(
+            f"外置资源安装到 {report['resource_install_directory']}{report['resource_file']}",
+            flush=True,
+        )
     print(f"report: {output.with_suffix('.report.json')}", flush=True)
 
 
@@ -262,7 +267,7 @@ def main() -> None:
     parser.add_argument("--sdk", type=Path, default=DEFAULT_SDK)
     parser.add_argument("--toolchain", type=Path, default=DEFAULT_TOOLCHAIN)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--app-name", help="9288 桌面和窗口名称，最多 15 个 GBK 字节")
+    parser.add_argument("--app-name", help="9288 桌面和窗口名称，最多 4 个汉字、15 个 GBK 字节")
     parser.add_argument("--icon", type=Path, help="PNG/JPEG/BMP/ICO 图片，自动转换四灰阶图标")
     parser.add_argument(
         "--profile-other",
@@ -281,7 +286,7 @@ def main() -> None:
     parser.add_argument(
         "--external-resources",
         action="store_true",
-        help="输出 EXE＋RES；EXE 放 A:\\系统\\程序，RES 放 A:\\系统\\数据，资源按需缓存",
+        help="输出 EXE＋RES；RES 放入 A:\\系统\\数据下的程序同名目录",
     )
     parser.add_argument("--rom8", type=Path, default=DEFAULT_ROM8)
     parser.add_argument("--rome", type=Path, default=DEFAULT_ROME)

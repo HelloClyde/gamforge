@@ -265,11 +265,11 @@ def main():
                 "依赖内置于应用，请不要删除或修改应用内部内容；不含游戏。\n"
                 "仅 ad-hoc 签名，未经过 Apple 公证；请先核对来源和 SHA-256。\n"
                 "系统阻止打开时按隐私与安全性提示允许此应用，勿全局关闭安全保护。\n"
-                "EXE 放 A:\\系统\\程序；外置模式 RES 放 A:\\系统\\数据。\n"
+                "EXE 放 A:\\系统\\程序；外置模式 RES 按报告放入 A:\\系统\\数据\\<程序名称>。\n"
             )
             if macos
             else (
-                "全套离线版：完整解压后运行 GAMForge.exe，选择自己的 GAM 即可转换。\n无需安装 Python、SDK、编译器或手工填写依赖路径。\n请保留 dependencies 和 _internal 目录，不能只复制单个 EXE。\nEXE 放 A:\\系统\\程序；外置模式 RES 放 A:\\系统\\数据。\n需要 Windows 10/11 x64；不含游戏，不保证任意 GAM 兼容。\n"
+                "全套离线版：完整解压后运行 GAMForge.exe，选择自己的 GAM 即可转换。\n无需安装 Python、SDK、编译器或手工填写依赖路径。\n请保留 dependencies 和 _internal 目录，不能只复制单个 EXE。\nEXE 放 A:\\系统\\程序；外置模式 RES 按报告放入 A:\\系统\\数据\\<程序名称>。\n需要 Windows 10/11 x64；不含游戏，不保证任意 GAM 兼容。\n"
             )
         )
         (folder / "开始使用.txt").write_text(instructions, encoding="utf-8")

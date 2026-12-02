@@ -446,7 +446,7 @@ def test_verify_bundle_consumes_current_reports_for_all_five_modes(
             report.update(
                 resource_file=resource.name,
                 resource_sha256=validator.digest(resource),
-                resource_install_directory="A:\\系统\\数据\\",
+                resource_install_directory="A:\\系统\\数据\\验证\\",
             )
         output.with_suffix(".report.json").write_text(json.dumps(report), encoding="utf-8")
         conversions.append((target, external))

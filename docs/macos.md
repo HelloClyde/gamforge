@@ -101,7 +101,7 @@ Intel Mac 改用 `macos-x86_64` 工具链。SDK、固件路径也可在 GUI“�
 `ATSW600_SDK`、`A9288_TOOLCHAIN`、`A9288_ROM8`、`A9288_ROME` 环境变量。
 
 默认内置资源只需将生成的 EXE 安装到机器 `A:\系统\程序\`。
-添加 `--external-resources` 后，配套 RES 还需复制到 `A:\系统\数据\`，不能重命名。
+添加 `--external-resources` 后，配套 RES 还需按报告复制到 `A:\系统\数据\<程序名称>\`，保留文件名。
 Mac 宿主不改变输出格式、游戏存档路径、默认缩放或游戏兼容性边界。
 
 ## 维护者打包

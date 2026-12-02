@@ -361,7 +361,9 @@ def verify_bundle(bundle, work):
         if external:
             resource = output.parent / report["resource_file"]
             require(digest(resource) == report["resource_sha256"], "RES digest mismatch")
-            require(report["resource_install_directory"] == "A:\\系统\\数据\\", "Wrong RES path")
+            require(
+                report["resource_install_directory"] == "A:\\系统\\数据\\验证\\", "Wrong RES path"
+            )
             resource_sha256 = digest(resource)
         evidence["cases"].append(
             {

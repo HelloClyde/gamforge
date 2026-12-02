@@ -19,7 +19,7 @@ def test_resource_cache_policy_retains_identity_lru_and_fixed_capacity(tmp_path,
     name, resource = pack_resources(game)
     path = tmp_path / name
     path.write_bytes(resource)
-    config = c_resource_config(name, resource)
+    config = c_resource_config(name, resource, app_name="测试")
     config += (
         "\n#undef C6502_RESOURCE_PATH\n#define C6502_RESOURCE_PATH " + json.dumps(str(path)) + "\n"
     )

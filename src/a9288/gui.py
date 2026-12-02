@@ -500,7 +500,7 @@ class ConverterApp:
         entry.grid(row=4, column=0, columnspan=2, sticky="ew")
         self.inputs.append(entry)
         self.name_hint = self.label(
-            left, "写入桌面名称和窗口标题，最多 15 个 GBK 字节。", 9, color=MUTED
+            left, "写入桌面和窗口标题，最多 4 个汉字、15 个 GBK 字节。", 9, color=MUTED
         )
         self.name_hint.grid(row=5, column=0, columnspan=2, sticky="w", pady=(6, 0))
         self.label(left, "03   输出文件", 12, bold=True).grid(
@@ -525,7 +525,7 @@ class ConverterApp:
         )
         mode.grid(row=9, column=0, columnspan=2, sticky="w", pady=(10, 0))
         self.inputs.append(mode)
-        self.label(left, "EXE 放 A:\\系统\\程序；RES 放 A:\\系统\\数据。", 9, color=MUTED).grid(
+        self.label(left, "RES 放入 A:\\系统\\数据下的程序同名目录。", 9, color=MUTED).grid(
             row=10, column=0, columnspan=2, sticky="w"
         )
         self.label(left, "输出机型", 10, bold=True).grid(row=11, column=0, sticky="w", pady=(12, 0))
@@ -862,7 +862,7 @@ class ConverterApp:
         self.preview_name.configure(text=preview if len(preview) <= 15 else preview[:15] + "…")
         try:
             size = len(encode_app_name(self.name.get()))
-            self.name_hint.configure(text=f"{size} / 15 GBK 字节 · 将写入 EXE 内部名称", fg=MUTED)
+            self.name_hint.configure(text=f"{size} / 15 GBK 字节 · 最多 4 个汉字", fg=MUTED)
             if self.auto_output and self.game.get():
                 stem = "".join(
                     "_" if c in '<>:"/\\|?*' else c for c in self.name.get().strip()
@@ -1030,7 +1030,7 @@ class ConverterApp:
                 self.detail.configure(
                     text=f"{self.last_output.name} · {data['output_kf2_bytes'] / 1024:.1f} KiB · 校验通过\n"
                     + (
-                        f"请安装 {data['resource_file']} 到 A:\\系统\\数据"
+                        f"请安装资源到 {data['resource_install_directory']}{data['resource_file']}"
                         if data.get("external_resources")
                         else str(self.last_output)
                     )

@@ -13,7 +13,7 @@ from pathlib import Path
 from a9288.compiler.build import generate_bridges
 from a9288.gui import Conversion
 from a9288.paths import DATA
-from a9288.resources import HEADER, c_resource_config, pack_resources
+from a9288.resources import HEADER, c_resource_config, pack_resources, resource_install_directory
 
 
 class ResourcesTest(unittest.TestCase):
@@ -21,9 +21,12 @@ class ResourcesTest(unittest.TestCase):
         game = bytes(range(256)) * 33 + b"tail"
         name, blob = pack_resources(game)
         self.assertRegex(name, r"^R[0-9A-F]{7}\.RES$")
-        expected_path = "".join(f"\\x{b:02x}" for b in ("a:\\系统\\数据\\" + name).encode("gbk"))
+        expected_path = "".join(
+            f"\\x{b:02x}" for b in ("A:\\系统\\数据\\黑神话\\" + name).encode("gbk")
+        )
         self.assertIn(
-            f'#define C6502_RESOURCE_PATH "{expected_path}"', c_resource_config(name, blob)
+            f'#define C6502_RESOURCE_PATH "{expected_path}"',
+            c_resource_config(name, blob, app_name="黑神话"),
         )
         h = HEADER.unpack_from(blob)
         self.assertEqual(h[:5], (b"A9288RES", 1, 4096, len(game), 3))
@@ -49,6 +52,16 @@ class ResourcesTest(unittest.TestCase):
         self.assertIn("--external-resources", config.command(Path("work")))
         with self.assertRaises(ValueError):
             pack_resources(b"")
+
+    def test_install_directory_sanitizes_app_names_without_aliasing(self):
+        base = "A:\\系统\\数据\\"
+        self.assertEqual(resource_install_directory(" 黑神话 "), base + "黑神话\\")
+        names = ("A/B", "A?B", "CON", "A_B", "..")
+        directories = [resource_install_directory(name) for name in names]
+        self.assertEqual(len(set(directories)), len(names))
+        for directory in directories:
+            self.assertTrue(directory.startswith(base) and directory.endswith("\\"))
+            self.assertNotRegex(directory[len(base) : -1], r'[<>:"/\\|?*]')
 
     def test_external_abort_is_opt_in_and_restores_entry_stack(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -77,7 +90,7 @@ class ResourcesTest(unittest.TestCase):
             base = Path(folder)
             resource = base / name
             resource.write_bytes(blob)
-            config = c_resource_config(name, blob[:64])
+            config = c_resource_config(name, blob[:64], app_name="测试")
             # Cache, reads, writes and cleanup are the production C header.
             # Host FS adapters count I/O and inject errors without changing
             # the unchanged RES v1 header/checksum-table/data layout.

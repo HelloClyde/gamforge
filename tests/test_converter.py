@@ -59,10 +59,10 @@ class NativeConverterTest(unittest.TestCase):
     def test_gbk_name_limit_and_literal(self):
         self.assertEqual(options.encode_app_name(" 魔塔原生 "), "魔塔原生".encode("gbk"))
         self.assertEqual(options.encode_app_name("a" * 15), b"a" * 15)
-        for name in ("", "\n", "a" * 16, "魔" * 8, "游戏😀", "a\0b"):
+        for name in ("", "\n", "a" * 16, "魔" * 5, "魔" * 8, "游戏😀", "a\0b"):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 options.encode_app_name(name)
-        self.assertEqual(options.default_app_name("魔" * 8), "魔" * 7)
+        self.assertEqual(options.default_app_name("魔" * 8), "魔" * 4)
         self.assertEqual(options.c_name_definition('A"'), '#define NATIVE_TITLE "\\x41\\x22"\n')
 
     def test_default_icons_repack_identically(self):
@@ -305,6 +305,7 @@ class NativeConverterTest(unittest.TestCase):
 
         args = self.args()
         args.external_resources = True
+        args.app_name = "黑神话"
         stage = args.work_dir / "native-result/program.exe"
         stage.parent.mkdir(parents=True)
         for suffix in (".exe", ".elf", ".map"):
@@ -331,7 +332,7 @@ class NativeConverterTest(unittest.TestCase):
         self.assertTrue(result["external_resources"])
         self.assertFalse(result["standalone_game_resources"])
         self.assertEqual(result["resource_file"], name)
-        self.assertEqual(result["resource_install_directory"], "A:\\系统\\数据\\")
+        self.assertEqual(result["resource_install_directory"], "A:\\系统\\数据\\黑神话\\")
 
     def test_gui_command_preserves_unicode_and_spaces(self):
         config = gui.Conversion(

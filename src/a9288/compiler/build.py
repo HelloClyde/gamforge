@@ -565,7 +565,7 @@ def main() -> None:
     resource = None
     if args.external_resources:
         resource_name, resource = pack_resources(args.game.read_bytes())
-        config_text += c_resource_config(resource_name, resource[: HEADER.size])
+        config_text += c_resource_config(resource_name, resource[: HEADER.size], app_name=app_name)
     config.write_text(config_text, encoding="ascii")
     if args.crash_trace:
         # Do not decode addresses with symbols from another build of the

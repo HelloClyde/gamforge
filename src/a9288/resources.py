@@ -4,6 +4,8 @@ import hashlib
 import struct
 import zlib
 
+from a9288.save_paths import device_directory_component
+
 PAGE_SIZE = 4096
 MAX_SIZE = 32 * 1024 * 1024
 HEADER = struct.Struct("<8sIIIII32sI")
@@ -32,8 +34,13 @@ def pack_resources(game: bytes) -> tuple[str, bytes]:
     return "R" + digest.hex()[:7].upper() + ".RES", header + checksums + game
 
 
-def c_resource_config(name: str, header: bytes) -> str:
-    path = ("a:\\系统\\数据\\" + name).encode("gbk")
+def resource_install_directory(app_name: str) -> str:
+    folder = device_directory_component(app_name.strip(), windows_compatible=True)
+    return f"A:\\系统\\数据\\{folder}\\"
+
+
+def c_resource_config(name: str, header: bytes, *, app_name: str) -> str:
+    path = (resource_install_directory(app_name) + name).encode("gbk")
     literal = "".join(f"\\x{b:02x}" for b in path)
     values = ",".join(f"0x{b:02x}" for b in header[: HEADER.size])
     return (
